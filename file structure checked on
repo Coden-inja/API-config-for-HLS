@@ -1,0 +1,21 @@
+/home/ubuntu/3dplayer_backend/
+│
+├── cors_server.py          <-- The script above
+│
+├── api/
+│   └── videos/
+│       └── index.json      <-- The API Response (See Section 3)
+│
+└── videos/
+    ├── tour_016/           <-- ABR Example
+    │   └── tour/
+    │       ├── master.m3u8
+    │       ├── poster.jpg
+    │       ├── 1080p/
+    │       └── 720p/
+    │
+    └── tour_017/           <-- Single Stream Example
+        ├── index.m3u8
+        ├── poster.jpg
+        ├── output_0.ts
+        └── output_01.ts

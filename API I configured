@@ -1,0 +1,55 @@
+// The API Base URL is dynamic:
+// - In Dev (Localhost): Points to http://localhost:8000
+// - In Prod (VPS): Uses relative path '' so Nginx proxies it
+const API_BASE_URL = import.meta.env.DEV ? 'http://localhost:8000' : '';
+
+const fetchVideos = async () => {
+    try {
+        // 1. Fetch the JSON list
+        const response = await fetch(`${API_BASE_URL}/api/videos/`);
+        if (!response.ok) throw new Error("API Failed");
+        const data = await response.json();
+
+        // 2. Process the Data
+        const realVideos = data.map((item) => {
+            let url = item.url; 
+
+            // Handle Relative Paths (Fixes localhost vs VPS differences)
+            if (!url.startsWith('http')) {
+                const origin = import.meta.env.DEV ? 'http://localhost:8000' : window.location.origin;
+                url = `${origin}${url}`;
+            }
+
+            // Intelligent Manifest Selection
+            // - If folder contains '/tour/', it's ABR -> master.m3u8
+            // - Otherwise, it's Single Stream -> index.m3u8
+            if (url.endsWith('/')) {
+                if (url.includes('/tour/')) {
+                    url += 'master.m3u8';
+                } else {
+                    url += 'index.m3u8';
+                }
+            }
+
+            // Thumbnail Fallback
+            // If API has no thumbnail, look for 'poster.jpg' inside the video folder
+            let thumb = item.thumbnail;
+            if (!thumb) {
+                const folderUrl = url.substring(0, url.lastIndexOf('/') + 1);
+                thumb = `${folderUrl}poster.jpg`;
+            }
+
+            return {
+                id: item.id,
+                username: item.name || '@systemstar',
+                thumbnail_url: thumb, 
+                video_url: url
+            };
+        });
+
+        setVideos(realVideos);
+
+    } catch (error) {
+        console.error("[API FAIL] Could not load videos:", error);
+    }
+};
